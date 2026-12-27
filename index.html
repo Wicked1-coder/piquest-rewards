@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PiQuest Rewards</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f0fb;color:#251b39;font:16px system-ui,sans-serif}main{max-width:620px;margin:40px auto;padding:24px;background:white;border-radius:20px;box-shadow:0 8px 28px #39205a18}h1{color:#673ab7;margin:0}label{display:block;margin:16px 0 6px}select,button{width:100%;padding:13px;border:1px solid #c7b8df;border-radius:10px;font:inherit;margin:5px 0}button{background:#673ab7;color:white;cursor:pointer}button:disabled{opacity:.55;cursor:default}.note{color:#665977;font-size:14px}#answers button{background:white;color:#38235c;text-align:left}#status{font-weight:600}footer{margin-top:24px}
+</style></head><body><main><h1>PiQuest Rewards</h1><p>Answer a quiz question and earn a simulated 1 Pi reward.</p><p class="note">Development demo only. No real Pi payments or wallet connection.</p><label for="region">Question region</label><select id="region"><option value="global">Global</option><option value="ng">Nigeria</option><option value="us">United States</option></select><label for="category">Category</label><select id="category"><option value="all">Random category</option><option>Economics</option><option>Government</option><option>Sports</option><option>Music</option></select><button id="start">Get a question</button><p id="categoryLabel" class="note"></p><h2 id="question"></h2><div id="answers"></div><p id="status" role="status"></p><footer class="note">Demo rewards this session: <span id="balance">0</span> simulated Pi. Not redeemable.</footer></main><script>
+const bank=[
+['global','Economics','What is inflation?',['A general rise in prices','A fall in population','A rise in rainfall','A new tax law'],0],
+['global','Government','What is a legislature primarily responsible for?',['Making laws','Playing sports','Printing newspapers','Running hospitals'],0],
+['global','Sports','How many players are on the field for one football (soccer) team at the start of a match?',['9','10','11','12'],2],
+['global','Music','How many strings does a standard guitar have?',['Four','Five','Six','Eight'],2],
+['ng','Economics','What is the currency of Nigeria?',['Cedi','Naira','Rand','Shilling'],1],
+['ng','Government','What is the capital of Nigeria?',['Lagos','Kano','Abuja','Ibadan'],2],
+['ng','Sports','What is the nickname of Nigeria’s men’s national football team?',['Super Eagles','Black Stars','Indomitable Lions','Teranga Lions'],0],
+['ng','Music','Which Nigerian musician is closely associated with Afrobeat?',['Fela Kuti','Bob Marley','Burna Boy','King Sunny Adé'],0],
+['us','Economics','What is the currency of the United States?',['Euro','US dollar','Pound','Yen'],1],
+['us','Government','Where is the US federal capital?',['New York','Chicago','Washington, D.C.','Boston'],2],
+['us','Sports','How many points is a touchdown worth before the extra point?',['Three','Four','Six','Seven'],2],
+['us','Music','Which city is widely associated with the birth of jazz?',['Seattle','New Orleans','Denver','Miami'],1]
+];
+const $=id=>document.getElementById(id);let balance=0,active=null;
+function next(){let region=$('region').value,cat=$('category').value;let pool=bank.filter(q=>(q[0]==='global'||q[0]===region)&&(cat==='all'||q[1]===cat));if(pool.length>1&&active)pool=pool.filter(q=>q!==active);active=pool[Math.floor(Math.random()*pool.length)];$('categoryLabel').textContent=active[1];$('question').textContent=active[2];$('status').textContent='';$('answers').replaceChildren();active[3].forEach((a,i)=>{const b=document.createElement('button');b.textContent=a;b.onclick=()=>{Array.from($('answers').children).forEach(x=>x.disabled=true);if(i===active[4]){balance++;$('balance').textContent=balance;$('status').textContent='Correct! +1 simulated Pi.';}else{$('status').textContent='Not quite. Try another question.';}};$('answers').appendChild(b);});$('start').textContent='Next question';}
+$('start').onclick=next;
+</script></body></html>
